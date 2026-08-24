@@ -1,0 +1,7 @@
+# Optional local text-to-speech stack for narration workflows.
+# This file is intentionally separate from Manim's core requirements so that
+# installing Manim does not download ONNX/TTS packages for users who do not need
+# narration generation.
+kokoro-onnx>=0.6.1
+onnxruntime>=1.20.1
+soundfile>=0.12.1

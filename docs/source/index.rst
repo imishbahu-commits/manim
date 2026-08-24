@@ -27,6 +27,7 @@ And here is a Chinese version of this documentation: https://docs.manim.org.cn/
    documentation/constants
    documentation/custom_config
    documentation/hyperframes_motion_skills
+   documentation/tts_workflow
 
 .. toctree::
    :maxdepth: 2
