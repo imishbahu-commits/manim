@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reference Studio — ManimGL</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="mark"></div>
+    <div>
+      <h1>Reference Studio</h1>
+      <p class="tag">upload a reference clip &rarr; read what it does &rarr; recreate it as a manimgl scene</p>
+    </div>
+  </div>
+  <div id="health" class="health">checking ffmpeg&hellip;</div>
+</header>
+
+<main>
+  <!-- upload ------------------------------------------------------------- -->
+  <section class="card" id="upload-card">
+    <h2>1 &middot; Upload reference videos</h2>
+    <div id="dropzone" class="dropzone" tabindex="0">
+      <input type="file" id="file-input" multiple accept="{{ allowed }}" hidden>
+      <p class="dz-title">Drop video files here</p>
+      <p class="dz-sub">or <button type="button" class="linklike" id="browse">browse</button>
+        &mdash; {{ allowed }}, up to {{ max_mb }} MB each</p>
+    </div>
+    <ul id="upload-progress" class="progress-list"></ul>
+  </section>
+
+  <!-- clips -------------------------------------------------------------- -->
+  <section class="card">
+    <h2>2 &middot; Clips</h2>
+    <ul id="clip-list" class="clip-list"></ul>
+    <p id="clip-empty" class="empty">Nothing uploaded yet.</p>
+  </section>
+
+  <!-- workspace ---------------------------------------------------------- -->
+  <section class="card" id="workspace" hidden>
+    <div class="ws-head">
+      <h2>3 &middot; <span id="ws-name"></span></h2>
+      <div class="actions">
+        <button data-act="analyze">Analyse</button>
+        <button data-act="draft">Draft spec</button>
+        <button data-act="preview">Render preview</button>
+        <button data-act="scene">Generate scene</button>
+        <button data-act="compare">Compare</button>
+        <button data-act="delete" class="danger">Delete</button>
+      </div>
+    </div>
+    <p id="ws-status" class="status"></p>
+    <div id="ws-meta" class="meta"></div>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="storyboard">Storyboard</button>
+      <button class="tab" data-tab="brief">Brief</button>
+      <button class="tab" data-tab="spec">Spec</button>
+      <button class="tab" data-tab="scene">Scene</button>
+      <button class="tab" data-tab="compare">Compare</button>
+    </nav>
+
+    <div class="pane active" id="pane-storyboard">
+      <p class="hint">Sampled frames with timecodes, one thumbnail per detected shot, and the
+        motion/brightness timeline. Read this before writing the scene &mdash; it is where the
+        beat structure comes from.</p>
+      <div id="boards" class="boards"></div>
+      <div id="shot-table"></div>
+      <div id="frame-strip" class="frame-strip"></div>
+    </div>
+
+    <div class="pane" id="pane-brief">
+      <pre id="brief-text" class="mono"></pre>
+    </div>
+
+    <div class="pane" id="pane-spec">
+      <p class="hint">The spec is the single source of truth: the preview renders it and the
+        manimgl scene is generated from it. Coordinates are manim units
+        (x &isin; [-7.11, 7.11], y &isin; [-4, 4]).</p>
+      <textarea id="spec-editor" class="mono" spellcheck="false"></textarea>
+      <div class="row">
+        <button id="save-spec">Save spec</button>
+        <span id="spec-msg" class="msg"></span>
+      </div>
+    </div>
+
+    <div class="pane" id="pane-scene">
+      <p class="hint">Generated manimgl code. It is a scaffold &mdash; linearised, one
+        <code>self.play</code> per beat. Hand-edit it into the scene you want.</p>
+      <pre id="scene-text" class="mono"></pre>
+    </div>
+
+    <div class="pane" id="pane-compare">
+      <div class="compare">
+        <figure>
+          <figcaption>Reference</figcaption>
+          <video id="ref-video" controls playsinline></video>
+        </figure>
+        <figure>
+          <figcaption>Approximation preview (not manim output)</figcaption>
+          <video id="prev-video" controls playsinline></video>
+        </figure>
+      </div>
+      <figure class="wide">
+        <figcaption>Side by side</figcaption>
+        <video id="cmp-video" controls playsinline></video>
+      </figure>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>ManimGL cannot render in this environment (<code>glfw.init()</code> needs a display), so the
+    preview is an ffmpeg approximation of the spec. Run the generated scene on your own machine:
+    <code>manimgl scenes/&lt;slug&gt;.py &lt;ClassName&gt; -w</code></p>
+</footer>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

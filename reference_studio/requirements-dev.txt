@@ -1,0 +1,4 @@
+# Only needed to run reference_studio/selftest.py, which drives the API
+# through FastAPI's TestClient.
+-r requirements.txt
+httpx>=0.27

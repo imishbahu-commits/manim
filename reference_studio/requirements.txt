@@ -1,0 +1,14 @@
+# Reference Studio -- web front end for uploading reference videos and
+# recreating them as ManimGL scenes.
+#
+# These are deliberately NOT part of manimgl's own requirements.txt.  The
+# studio is an authoring aid that lives beside the engine; manimgl itself is
+# only needed on the machine that finally renders the generated scene.
+fastapi>=0.110
+uvicorn[standard]>=0.27
+python-multipart>=0.0.9
+jinja2>=3.1
+numpy>=1.26
+Pillow>=10.2
+opencv-python-headless>=4.9
+imageio-ffmpeg>=0.4.9

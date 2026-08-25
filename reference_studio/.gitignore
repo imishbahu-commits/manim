@@ -1,0 +1,7 @@
+# Reference Studio keeps your uploads, its artefacts and the scenes it
+# generates out of version control.
+data/
+scenes/
+*.mp4
+*.png
+!app/static/*.png
