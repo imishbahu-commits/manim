@@ -378,6 +378,14 @@ def main() -> int:
         cap.release()
         check("compare.mp4 is two 854px panels side by side", width == 1708, f"width={width}")
 
+    # --- screening room -------------------------------------------------
+    r = client.get("/watch")
+    check("GET /watch renders the screening room", r.status_code == 200 and "Screening Room" in r.text)
+    check("watch page lists the recreated clip", "reference_demo.mp4" in r.text)
+    check("watch page embeds the preview player", "/api/videos/%s/preview.mp4" % video_id in r.text)
+    check("watch page embeds the compare player", "/api/videos/%s/compare.mp4" % video_id in r.text)
+    check("watch page links the scene download", "Download manimgl scene" in r.text)
+
     # --- frames + media -------------------------------------------------
     r = client.get(f"/api/videos/{video_id}/frames")
     check("GET /frames", r.status_code == 200 and len(r.json()["frames"]) >= 20,

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screening Room — Reference Studio</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="mark"></div>
+    <div>
+      <h1>Screening Room</h1>
+      <p class="tag">the videos the studio recreated &mdash; press play, no rendering required</p>
+    </div>
+  </div>
+  <nav class="topnav">
+    <a href="/">Studio</a>
+    <a href="/watch" class="active">Watch</a>
+  </nav>
+</header>
+
+<main>
+  {% if screenings %}
+  {% for s in screenings %}
+  <section class="card screening">
+    <div class="scr-head">
+      <h2>{{ s.filename }}</h2>
+      <div class="badges">
+        <span class="badge on">preview</span>
+        {% if s.has_compare %}<span class="badge on">compare</span>{% endif %}
+        {% if s.scene_slug %}<span class="badge on">scene</span>{% endif %}
+      </div>
+    </div>
+    <p class="scr-title">{{ s.spec_title }}</p>
+
+    <div class="watch-grid">
+      <figure class="featured">
+        <figcaption>&#9654; Recreated &mdash; the video the studio made</figcaption>
+        <video src="/api/videos/{{ s.id }}/preview.mp4" controls playsinline preload="metadata"></video>
+      </figure>
+
+      {% if s.has_compare %}
+      <figure>
+        <figcaption>Side by side &mdash; reference vs. recreation</figcaption>
+        <video src="/api/videos/{{ s.id }}/compare.mp4" controls playsinline preload="metadata"></video>
+      </figure>
+      {% endif %}
+
+      <figure>
+        <figcaption>Original reference you uploaded</figcaption>
+        <video src="/media/{{ s.id }}/{{ s.source_name | urlencode }}" controls playsinline preload="metadata"></video>
+      </figure>
+    </div>
+
+    <div class="scr-links">
+      {% if s.scene_slug %}
+      <a class="btn" href="/api/videos/{{ s.id }}/scene.py" download="{{ s.scene_slug }}.py">Download manimgl scene</a>
+      {% endif %}
+      <a class="btn ghost" href="/api/videos/{{ s.id }}/brief">Recreation brief</a>
+      <a class="btn ghost" href="/">Open in studio</a>
+    </div>
+  </section>
+  {% endfor %}
+  {% else %}
+  <section class="card">
+    <h2>Nothing to watch yet</h2>
+    <p class="hint">Render a preview in the <a href="/">studio</a> and it will appear here.</p>
+  </section>
+  {% endif %}
+</main>
+
+<footer>
+  <p>These are ffmpeg approximations of the recreation specs, not manimgl output. Use
+    <code>manimgl scenes/&lt;slug&gt;.py &lt;Class&gt; -w</code> for the real render.</p>
+</footer>
+</body>
+</html>

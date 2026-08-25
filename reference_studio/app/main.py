@@ -123,6 +123,34 @@ def index(request: Request):
     )
 
 
+@app.get("/watch", response_class=HTMLResponse)
+def watch(request: Request):
+    """Screening room: every clip that has a rendered recreation, ready to play."""
+    screenings = []
+    for rec in _list_records():
+        video_dir = UPLOAD_DIR / rec["id"]
+        if not (video_dir / "preview.mp4").exists():
+            continue
+        spec_title = rec["filename"]
+        spec_path = video_dir / "spec.json"
+        if spec_path.exists():
+            try:
+                spec_title = json.loads(spec_path.read_text()).get("title", rec["filename"])
+            except Exception:
+                pass
+        screenings.append(
+            {
+                "id": rec["id"],
+                "filename": rec["filename"],
+                "source_name": rec["source_name"],
+                "spec_title": spec_title,
+                "has_compare": (video_dir / "compare.mp4").exists(),
+                "scene_slug": rec.get("scene_slug"),
+            }
+        )
+    return templates.TemplateResponse(request, "watch.html", {"screenings": screenings})
+
+
 @app.get("/api/health")
 def health():
     return {

@@ -1,0 +1,22 @@
+{
+  "class_name": "SmallBeer",
+  "title": "Recreation of 15289.mp4 ~03:40 'small beer' annotation beat",
+  "fps": 30,
+  "duration": 5.5,
+  "background": "#ffffff",
+  "cues": [
+    {"id": "mug-body", "type": "rect", "width": 1.7, "height": 1.9, "color": "#8b5a2b", "fill_color": "#8b5a2b", "fill_opacity": 1, "at": [-2.2, 0], "enter": {"t": 0.0, "dur": 0.5, "anim": "fade"}},
+    {"id": "mug-foam", "type": "ellipse", "width": 1.7, "height": 0.5, "color": "#f3e2c0", "fill_color": "#f3e2c0", "fill_opacity": 1, "at": [-2.2, 1.05], "enter": {"t": 0.2, "dur": 0.4, "anim": "fade"}},
+    {"id": "mug-handle", "type": "circle", "radius": 0.5, "color": "#8b5a2b", "stroke_width": 5, "at": [-1.15, 0], "enter": {"t": 0.2, "dur": 0.4, "anim": "fade"}},
+    {"id": "beer-label", "type": "text", "text": "\"small beer\"", "scale": 0.8, "color": "#222222", "at": [-2.2, 2.4], "enter": {"t": 0.6, "dur": 0.4, "anim": "write"}},
+
+    {"id": "arr1", "type": "arrow", "start": [2.6, 2.2], "end": [0.2, 1.0], "color": "#222222", "stroke_width": 2, "enter": {"t": 1.2, "dur": 0.4, "anim": "draw"}},
+    {"id": "lab1", "type": "text", "text": "very weak", "scale": 0.8, "color": "#222222", "align": "left", "at": [2.8, 2.2], "enter": {"t": 1.4, "dur": 0.4, "anim": "write"}},
+
+    {"id": "arr2", "type": "arrow", "start": [2.6, 0.0], "end": [0.4, 0.0], "color": "#222222", "stroke_width": 2, "enter": {"t": 2.2, "dur": 0.4, "anim": "draw"}},
+    {"id": "lab2", "type": "text", "text": "low alcohol", "scale": 0.8, "color": "#222222", "align": "left", "at": [2.8, 0.0], "enter": {"t": 2.4, "dur": 0.4, "anim": "write"}},
+
+    {"id": "arr3", "type": "arrow", "start": [2.6, -2.2], "end": [0.2, -1.0], "color": "#222222", "stroke_width": 2, "enter": {"t": 3.2, "dur": 0.4, "anim": "draw"}},
+    {"id": "lab3", "type": "text", "text": "no hangover", "scale": 0.8, "color": "#222222", "align": "left", "at": [2.8, -2.2], "enter": {"t": 3.4, "dur": 0.4, "anim": "write"}}
+  ]
+}
