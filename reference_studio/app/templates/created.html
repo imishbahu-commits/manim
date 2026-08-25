@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Created — Reference Studio</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="mark"></div>
+    <div>
+      <h1>Created</h1>
+      <p class="tag">a vault for finished videos &mdash; upload and watch, nothing else</p>
+    </div>
+  </div>
+  <nav class="topnav">
+    <a href="/">Studio</a>
+    <a href="/watch">Watch</a>
+    <a href="/created" class="active">Created</a>
+  </nav>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Upload created videos</h2>
+    <div id="dropzone" class="dropzone" tabindex="0">
+      <input type="file" id="file-input" multiple accept=".mp4,.mov,.webm,.mkv,.m4v" hidden>
+      <p class="dz-title">Drop finished videos here</p>
+      <p class="dz-sub">or <button type="button" class="linklike" id="browse">browse</button></p>
+    </div>
+    <ul id="upload-progress" class="progress-list"></ul>
+  </section>
+
+  <section class="card">
+    <h2>The vault <span id="count" class="dim">{% if entries %}({{ entries|length }}){% endif %}</span></h2>
+    <div id="grid" class="created-grid">
+      {% for v in entries %}
+      <figure class="created-card">
+        <figcaption>
+          <span class="cname">{{ v.filename }}</span>
+          <span class="badge on">{{ v.origin or "upload" }}</span>
+          {% if v.from_clip %}<span class="badge">from {{ v.from_clip }}</span>{% endif %}
+        </figcaption>
+        <video src="/created-media/{{ v.id }}/{{ v.source_name | urlencode }}" controls playsinline preload="metadata"></video>
+        <div class="created-foot">
+          <span class="dim">{{ (v.size_bytes / 1048576) | round(2) }} MB</span>
+          <button class="del" data-id="{{ v.id }}">Remove</button>
+        </div>
+      </figure>
+      {% endfor %}
+    </div>
+    <p id="empty" class="empty" {% if entries %}hidden{% endif %}>Nothing here yet. Upload a video above, or publish one from the Studio.</p>
+  </section>
+</main>
+
+<footer>
+  <p>Videos here are served as-is for watching. They are not analysed or recreated.</p>
+</footer>
+
+<script src="/static/created.js"></script>
+</body>
+</html>

@@ -386,6 +386,40 @@ def main() -> int:
     check("watch page embeds the compare player", "/api/videos/%s/compare.mp4" % video_id in r.text)
     check("watch page links the scene download", "Download manimgl scene" in r.text)
 
+    # --- created studio (vault) ----------------------------------------
+    r = client.post(f"/api/videos/{video_id}/publish")
+    check("POST /publish copies preview+compare into the vault",
+          r.status_code == 200 and len(r.json()["videos"]) == 2,
+          f"{len(r.json().get('videos', []))} published")
+    published_ids = [v["id"] for v in r.json()["videos"]]
+
+    with ref.open("rb") as fh:
+        r = client.post("/api/created", files={"files": ("my_render.mp4", io.BytesIO(fh.read()), "video/mp4")})
+    check("POST /api/created accepts a finished video", r.status_code == 200, str(r.status_code))
+    created_id = r.json()["videos"][0]["id"]
+
+    r = client.get("/api/created")
+    ids = [v["id"] for v in r.json()["videos"]]
+    check("vault lists published + uploaded videos",
+          created_id in ids and all(p in ids for p in published_ids),
+          f"{len(ids)} entries")
+
+    r = client.get(f"/created-media/{created_id}/my_render.mp4")
+    check("created-media streams the video", r.status_code == 200 and len(r.content) > 1000,
+          f"{len(r.content)} bytes")
+
+    r = client.get("/created")
+    check("GET /created renders the vault page",
+          r.status_code == 200 and "Created" in r.text and "my_render.mp4" in r.text)
+
+    r = client.delete(f"/api/created/{created_id}")
+    check("DELETE /api/created removes it", r.status_code == 200)
+    r = client.get("/api/created")
+    check("vault no longer lists the deleted video",
+          created_id not in [v["id"] for v in r.json()["videos"]])
+    for p in published_ids:
+        client.delete(f"/api/created/{p}")
+
     # --- frames + media -------------------------------------------------
     r = client.get(f"/api/videos/{video_id}/frames")
     check("GET /frames", r.status_code == 200 and len(r.json()["frames"]) >= 20,

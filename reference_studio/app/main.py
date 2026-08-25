@@ -33,6 +33,7 @@ from . import spec_to_manim
 from . import storyboard
 from .config import (
     ALLOWED_SUFFIXES,
+    CREATED_DIR,
     DATA_DIR,
     MAX_UPLOAD_BYTES,
     PREVIEW_FPS,
@@ -149,6 +150,130 @@ def watch(request: Request):
             }
         )
     return templates.TemplateResponse(request, "watch.html", {"screenings": screenings})
+
+
+# --------------------------------------------------------------------------
+# Created studio: a plain vault of finished videos to watch
+# --------------------------------------------------------------------------
+
+def _created_dir_or_404(created_id: str) -> Path:
+    candidate = (CREATED_DIR / created_id).resolve()
+    if not str(candidate).startswith(str(CREATED_DIR.resolve())):
+        raise HTTPException(400, "bad id")
+    if not candidate.is_dir():
+        raise HTTPException(404, f"no such created video: {created_id}")
+    return candidate
+
+
+def _list_created() -> list[dict]:
+    entries = []
+    for d in sorted(CREATED_DIR.iterdir()):
+        if not d.is_dir():
+            continue
+        try:
+            rec = json.loads((d / "record.json").read_text())
+        except Exception:
+            continue
+        entries.append(rec)
+    entries.sort(key=lambda r: r.get("uploaded_at", ""), reverse=True)
+    return entries
+
+
+@app.get("/created", response_class=HTMLResponse)
+def created(request: Request):
+    return templates.TemplateResponse(request, "created.html", {"entries": _list_created()})
+
+
+@app.get("/api/created")
+def list_created():
+    return {"videos": _list_created()}
+
+
+@app.post("/api/created")
+async def upload_created(files: list[UploadFile] = File(...), origin: str = "upload"):
+    if not files:
+        raise HTTPException(400, "no files in the request")
+    created_list = []
+    for upload in files:
+        name = Path(upload.filename or "created.mp4").name
+        suffix = Path(name).suffix.lower()
+        if suffix not in ALLOWED_SUFFIXES:
+            raise HTTPException(415, f"{name}: unsupported type {suffix or '(none)'}")
+        created_id = f"{uuid.uuid4().hex[:8]}_{_slug(name)}"
+        dest_dir = CREATED_DIR / created_id
+        dest_dir.mkdir(parents=True, exist_ok=True)
+        dest = dest_dir / name
+        written = 0
+        with dest.open("wb") as fh:
+            while chunk := await upload.read(1024 * 1024):
+                written += len(chunk)
+                if written > MAX_UPLOAD_BYTES:
+                    fh.close()
+                    shutil.rmtree(dest_dir, ignore_errors=True)
+                    raise HTTPException(413, f"{name}: too large")
+                fh.write(chunk)
+        if written == 0:
+            shutil.rmtree(dest_dir, ignore_errors=True)
+            raise HTTPException(400, f"{name}: empty file")
+        record = {
+            "id": created_id,
+            "filename": name,
+            "source_name": name,
+            "origin": origin,
+            "uploaded_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "size_bytes": written,
+        }
+        (dest_dir / "record.json").write_text(json.dumps(record, indent=2))
+        created_list.append(record)
+    return {"videos": created_list}
+
+
+@app.post("/api/videos/{video_id}/publish")
+def publish_to_created(video_id: str):
+    """Copy a clip's rendered preview and compare into the Created vault."""
+    video_dir = _video_dir_or_404(video_id)
+    record = _read_record(video_dir)
+    published = []
+    for kind in ("preview", "compare"):
+        src = video_dir / f"{kind}.mp4"
+        if not src.exists():
+            continue
+        created_id = f"{uuid.uuid4().hex[:8]}_{record['slug']}_{kind}"
+        dest_dir = CREATED_DIR / created_id
+        dest_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, dest_dir / f"{record['slug']}_{kind}.mp4")
+        entry = {
+            "id": created_id,
+            "filename": f"{record['slug']}_{kind}.mp4",
+            "source_name": f"{record['slug']}_{kind}.mp4",
+            "origin": f"studio:{kind}",
+            "from_clip": record["filename"],
+            "uploaded_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "size_bytes": src.stat().st_size,
+        }
+        (dest_dir / "record.json").write_text(json.dumps(entry, indent=2))
+        published.append(entry)
+    if not published:
+        raise HTTPException(404, "this clip has no rendered video to publish yet")
+    return {"videos": published}
+
+
+@app.delete("/api/created/{created_id}")
+def delete_created(created_id: str):
+    dest_dir = _created_dir_or_404(created_id)
+    shutil.rmtree(dest_dir, ignore_errors=True)
+    return {"deleted": created_id}
+
+
+@app.get("/created-media/{created_id}/{rel_path:path}")
+def created_media(created_id: str, rel_path: str):
+    base = _created_dir_or_404(created_id)
+    target = (base / rel_path).resolve()
+    if not str(target).startswith(str(base.resolve())):
+        raise HTTPException(400, "bad path")
+    if not target.exists():
+        raise HTTPException(404, f"missing {rel_path}")
+    return FileResponse(target, media_type="video/mp4")
 
 
 @app.get("/api/health")

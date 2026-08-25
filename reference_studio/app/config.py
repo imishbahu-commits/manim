@@ -16,10 +16,13 @@ TEMPLATE_DIR = APP_DIR / "templates"
 
 DATA_DIR = STUDIO_ROOT / "data"
 UPLOAD_DIR = DATA_DIR / "uploads"
+# The Created studio: a plain vault of finished videos to watch. Distinct from
+# uploads (reference clips) -- nothing here is analysed or recreated.
+CREATED_DIR = DATA_DIR / "created"
 # Generated .py scenes land here; they are plain manimgl files you can run.
 SCENE_DIR = STUDIO_ROOT / "scenes"
 
-for _d in (DATA_DIR, UPLOAD_DIR, SCENE_DIR):
+for _d in (DATA_DIR, UPLOAD_DIR, CREATED_DIR, SCENE_DIR):
     _d.mkdir(parents=True, exist_ok=True)
 
 ALLOWED_SUFFIXES = {".mp4", ".mov", ".webm", ".mkv", ".avi", ".m4v", ".gif"}

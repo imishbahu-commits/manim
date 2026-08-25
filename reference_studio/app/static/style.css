@@ -216,3 +216,16 @@ code { background: #101216; padding: 1px 5px; border-radius: 4px; }
 .players figure { margin: 0; }
 .players figcaption { font-size: 12.5px; color: var(--dim); margin-bottom: 6px; }
 .players video { width: 100%; border-radius: 8px; border: 1px solid var(--line); background: #000; display: block; }
+
+/* ------------------------------------------------------------------ */
+/* created vault (/created)                                           */
+/* ------------------------------------------------------------------ */
+.dim { color: var(--dim); font-size: 12px; }
+.created-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.created-card { margin: 0; background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.created-card figcaption { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.created-card .cname { font-weight: 600; font-size: 13.5px; }
+.created-card video { width: 100%; border-radius: 8px; border: 1px solid var(--line); background: #000; display: block; }
+.created-foot { display: flex; align-items: center; justify-content: space-between; }
+.created-foot .del { background: none; border: 1px solid var(--line); color: var(--dim); font-size: 12px; padding: 4px 10px; border-radius: 6px; cursor: pointer; }
+.created-foot .del:hover { border-color: var(--red); color: var(--red); }

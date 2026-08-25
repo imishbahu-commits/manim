@@ -159,3 +159,12 @@ zoom, a fade to a grid), drives the real HTTP API through the whole pipeline,
 and asserts on the outputs -- including decoding the preview back and checking
 that the slide cue actually moved and the zoom cue actually grew. Needs `httpx`
 for FastAPI's `TestClient`.
+
+## Pages
+
+Three linked studios, top nav on each:
+
+- `/` — the authoring studio: upload references, analyse, spec, preview, generate scenes.
+- `/watch` — the screening room: every clip with a rendered recreation, side by side with its reference.
+- `/created` — a plain vault for finished videos. Drop in any video (or hit **Publish to Created**
+  in the studio to push a clip's preview + compare) and watch it. Nothing here is analysed.

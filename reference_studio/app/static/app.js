@@ -281,6 +281,14 @@ async function runAction(action) {
       $("#cmp-video").src = `/api/videos/${id}/compare.mp4?t=${Date.now()}`;
       setStatus("comparison ready", "ok");
       switchTab("compare");
+    } else if (action === "publish") {
+      setStatus("publishing rendered videos to the Created vault\u2026", "busy");
+      const res = await fetch(`/api/videos/${id}/publish`, { method: "POST" });
+      const data = await ok(res);
+      setStatus(
+        `published ${data.videos.length} video${data.videos.length === 1 ? "" : "s"} to Created`,
+        "ok"
+      );
     } else if (action === "delete") {
       if (!confirm(`Delete ${current.filename} and its artefacts?`)) return;
       await ok(await fetch(`/api/videos/${id}`, { method: "DELETE" }));
