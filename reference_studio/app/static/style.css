@@ -210,3 +210,9 @@ code { background: #101216; padding: 1px 5px; border-radius: 4px; }
 .btn:hover { filter: brightness(1.1); }
 .btn.ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--line); font-weight: 400; }
 .btn.ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+/* always-visible players in the workspace */
+.players { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 16px; }
+.players figure { margin: 0; }
+.players figcaption { font-size: 12.5px; color: var(--dim); margin-bottom: 6px; }
+.players video { width: 100%; border-radius: 8px; border: 1px solid var(--line); background: #000; display: block; }

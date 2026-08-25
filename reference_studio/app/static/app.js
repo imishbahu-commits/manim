@@ -159,6 +159,14 @@ async function selectClip(id) {
   $("#ref-video").src = refUrl;
   $("#prev-video").src = current.has_preview ? `/api/videos/${id}/preview.mp4` : "";
   $("#cmp-video").src = current.has_compare ? `/api/videos/${id}/compare.mp4` : "";
+
+  // Always-visible players at the top of the workspace, so videos are on
+  // screen the moment a clip is selected -- no tab required.
+  $("#p-ref").src = refUrl;
+  $("#fig-prev").hidden = !current.has_preview;
+  $("#p-prev").src = current.has_preview ? `/api/videos/${id}/preview.mp4` : "";
+  $("#fig-cmp").hidden = !current.has_compare;
+  $("#p-cmp").src = current.has_compare ? `/api/videos/${id}/compare.mp4` : "";
 }
 
 function setStatus(text, kind = "") {

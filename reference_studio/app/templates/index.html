@@ -58,6 +58,21 @@
     <p id="ws-status" class="status"></p>
     <div id="ws-meta" class="meta"></div>
 
+    <div id="players" class="players">
+      <figure>
+        <figcaption>&#9654; Your reference</figcaption>
+        <video id="p-ref" controls playsinline preload="metadata"></video>
+      </figure>
+      <figure id="fig-prev" hidden>
+        <figcaption>&#9654; Recreation (made by the studio)</figcaption>
+        <video id="p-prev" controls playsinline preload="metadata"></video>
+      </figure>
+      <figure id="fig-cmp" hidden>
+        <figcaption>&#9654; Side by side</figcaption>
+        <video id="p-cmp" controls playsinline preload="metadata"></video>
+      </figure>
+    </div>
+
     <nav class="tabs">
       <button class="tab active" data-tab="storyboard">Storyboard</button>
       <button class="tab" data-tab="brief">Brief</button>
